@@ -55,11 +55,11 @@ The rule is simple, and lives in `Sources/MenuBarByDisplayCore/Policy.swift` if 
 - Only the laptop's own screen on: the menu bar is never hidden, full screen included. This is "Never" under System Settings > Control Center > Automatically hide and show the menu bar.
 - Any external display on, including with the lid shut: the menu bar auto-hides. This is "Always" in the same setting.
 
-If you change that option in System Settings by hand, the tool sets it back the next time a display is plugged in or pulled out.
+If you change that option in System Settings by hand, the tool sets it back within a few seconds.
 
 ## How it works
 
-It's one small Swift program that listens for display changes with `CGDisplayRegisterReconfigurationCallback`, and checks again after the Mac wakes. When the displays settle it writes the same two global settings System Settings does (`_HIHideMenuBar` and `AppleMenuBarVisibleInFullscreen`), then posts `AppleInterfaceMenuBarHidingChangedNotification` so the menu bar and windows move straight away with no logout. It doesn't touch anything when no displays are active, like mid-sleep. Changes are logged to `~/Library/Logs/menu-bar-by-display.log`.
+It's one small Swift program that listens for display changes with `CGDisplayRegisterReconfigurationCallback`, checks again after the Mac wakes, and re-checks every 5 seconds in case it missed a change. When the displays settle it writes the same two global settings System Settings does (`_HIHideMenuBar` and `AppleMenuBarVisibleInFullscreen`), then posts `AppleInterfaceMenuBarHidingChangedNotification` so the menu bar and windows move straight away with no logout. It doesn't touch anything when no displays are active, like mid-sleep. Changes are logged to `~/Library/Logs/menu-bar-by-display.log`.
 
 ## Development
 
